@@ -58,6 +58,7 @@ func (u *Usecases) UpdateNote(ctx context.Context, input UpdateNoteInput) (Updat
 		if err != nil {
 			return fmt.Errorf("failed to update note: %w", err)
 		}
+
 		return nil
 	})
 	if err != nil {

@@ -22,11 +22,11 @@ func (r repo) RestoreNote(ctx context.Context, q dto.RestoreNoteQuery) (dto.Rest
 		q.ID,
 		q.UserID,
 	)
-
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return dto.RestoreNoteResult{}, errors.Join(usecases.ErrNoteNotFound, sql.ErrNoRows)
 		}
+
 		return dto.RestoreNoteResult{}, fmt.Errorf("failed to update note: %w", err)
 	}
 

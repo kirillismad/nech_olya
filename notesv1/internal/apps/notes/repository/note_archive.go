@@ -27,6 +27,7 @@ func (r repo) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.Arch
 		if errors.Is(err, sql.ErrNoRows) {
 			return dto.ArchiveNoteResult{}, errors.Join(usecases.ErrNoteNotFound, sql.ErrNoRows)
 		}
+
 		return dto.ArchiveNoteResult{}, fmt.Errorf("failed to update note: %w", err)
 	}
 

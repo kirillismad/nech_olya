@@ -24,12 +24,14 @@ func (h *Handlers) CreateNote(w http.ResponseWriter, r *http.Request) {
 	userID := r.Header.Get("X-User-ID")
 	if userID == "" {
 		writeError(w, http.StatusBadRequest, "X-User-ID header is required")
+
 		return
 	}
 
 	userIDParsed, err := uuid.Parse(userID)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "X-User-ID header is not a valid UUID")
+
 		return
 	}
 
@@ -54,12 +56,15 @@ func (h *Handlers) CreateNote(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, usecases.ErrNoteNotFound):
 			writeError(w, http.StatusNotFound, "note not found")
+
 			return
 		case errors.Is(err, usecases.ErrValidation):
 			writeError(w, http.StatusBadRequest, "invalid validation")
+
 			return
 		default:
 			writeError(w, http.StatusInternalServerError, err.Error())
+
 			return
 		}
 	}

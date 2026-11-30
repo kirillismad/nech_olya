@@ -10,10 +10,12 @@ import (
 
 func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNotesResult, error) {
 	var pattern *string
+
 	if q.Query != nil {
 		p := "%" + *q.Query + "%"
 		pattern = &p
 	}
+
 	query := `
     SELECT n.id, n.title, n.body, n.created_at, n.updated_at
     FROM notes AS n
@@ -38,6 +40,7 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
   	ORDER BY n.id
   	LIMIT $5 OFFSET $6
 `
+
 	rows, err := r.db.QueryContext(ctx, query, q.UserID, q.Tag, pattern, q.IncludeArchived, q.Limit, q.Offset)
 	if err != nil {
 		return dto.ListNotesResult{}, fmt.Errorf("failed to list notes: %w", err)

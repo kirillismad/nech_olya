@@ -10,9 +10,9 @@ type ListNotesQuery struct {
 	Limit           int64
 	Offset          int64
 	IncludeArchived bool
-	UserID uuid.UUID
-	Tag    *string
-	Query  *string
+	UserID          uuid.UUID
+	Tag             *string
+	Query           *string
 }
 
 type ListNotesResult struct {

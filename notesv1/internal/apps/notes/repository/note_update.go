@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-
 	"notesv1/internal/apps/notes/dto"
 	"notesv1/internal/apps/notes/usecases"
 )
@@ -28,6 +27,7 @@ func (r repo) UpdateNote(ctx context.Context, q dto.UpdateNoteCommand) (dto.Upda
 	if err != nil {
 		return dto.UpdateNoteResult{}, fmt.Errorf("check updated note: %w", err)
 	}
+
 	if affected == 0 {
 		return dto.UpdateNoteResult{}, usecases.ErrNoteNotFound
 	}

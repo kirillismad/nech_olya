@@ -15,12 +15,14 @@ func (h *Handlers) CountNotes(w http.ResponseWriter, r *http.Request) {
 	userID := r.Header.Get("X-User-ID")
 	if userID == "" {
 		writeError(w, http.StatusBadRequest, "X-User-ID header is required")
+
 		return
 	}
 
 	userIDParsed, err := uuid.Parse(userID)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "X-User-ID header is not a valid UUID")
+
 		return
 	}
 

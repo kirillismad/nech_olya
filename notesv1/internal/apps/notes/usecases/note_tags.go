@@ -11,6 +11,7 @@ func normalizeTags(names []string) ([]string, error) {
 		if name == "" {
 			return nil, ErrValidation
 		}
+
 		if _, exists := seen[name]; exists {
 			continue
 		}
