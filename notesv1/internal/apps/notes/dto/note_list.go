@@ -11,6 +11,7 @@ type ListNotesQuery struct {
 	Offset          int64
 	IncludeArchived bool
 	UserID uuid.UUID
+	Tag    *string
 }
 
 type ListNotesResult struct {
