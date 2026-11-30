@@ -12,6 +12,7 @@ type ListNotesQuery struct {
 	IncludeArchived bool
 	UserID uuid.UUID
 	Tag    *string
+	Query  *string
 }
 
 type ListNotesResult struct {

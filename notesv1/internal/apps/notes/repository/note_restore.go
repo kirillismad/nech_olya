@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"notesv1/internal/apps/notes/dto"
 	"notesv1/internal/apps/notes/usecases"
@@ -10,7 +12,7 @@ import (
 
 func (r repo) RestoreNote(ctx context.Context, q dto.RestoreNoteQuery) (dto.RestoreNoteResult, error) {
 	query := fmt.Sprintf(
-		"UPDATE %s SET archived_at = NULL WHERE id=$1",
+		"UPDATE %s SET archived_at = NULL WHERE id=$1 AND user_id = $2",
 		entities.NotesTable,
 	)
 
@@ -18,8 +20,13 @@ func (r repo) RestoreNote(ctx context.Context, q dto.RestoreNoteQuery) (dto.Rest
 		ctx,
 		query,
 		q.ID,
+		q.UserID,
 	)
+
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return dto.RestoreNoteResult{}, errors.Join(usecases.ErrNoteNotFound, sql.ErrNoRows)
+		}
 		return dto.RestoreNoteResult{}, fmt.Errorf("failed to update note: %w", err)
 	}
 

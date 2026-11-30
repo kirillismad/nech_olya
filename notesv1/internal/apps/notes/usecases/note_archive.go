@@ -8,10 +8,12 @@ import (
 	"notesv1/internal/apps/notes/models"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/google/uuid"
 )
 
 type ArchiveNoteInput struct {
-	ID int64
+	ID     int64
+	UserID uuid.UUID
 }
 
 func (in *ArchiveNoteInput) Validate() error {
@@ -33,7 +35,7 @@ func (u *Usecases) ArchiveNote(ctx context.Context, input ArchiveNoteInput) (Arc
 
 	repo := u.transactionManager.GetRepository()
 
-	result, err := repo.ArchiveNote(ctx, dto.ArchiveNoteQuery{ID: input.ID, ArchivedAt: &now})
+	result, err := repo.ArchiveNote(ctx, dto.ArchiveNoteQuery{ID: input.ID, UserID: input.UserID, ArchivedAt: &now})
 	if err != nil {
 		return ArchiveNoteOutput{}, fmt.Errorf("failed to get note: %w", err)
 	}

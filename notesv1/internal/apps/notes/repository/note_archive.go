@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"notesv1/internal/apps/notes/dto"
 	"notesv1/internal/apps/notes/usecases"
@@ -10,7 +12,7 @@ import (
 
 func (r repo) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.ArchiveNoteResult, error) {
 	query := fmt.Sprintf(
-		"UPDATE %s SET archived_at = COALESCE(archived_at, $2) WHERE id=$1",
+		"UPDATE %s SET archived_at = COALESCE(archived_at, $2) WHERE id=$1  AND user_id = $3",
 		entities.NotesTable,
 	)
 
@@ -19,8 +21,12 @@ func (r repo) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.Arch
 		query,
 		q.ID,
 		q.ArchivedAt,
+		q.UserID,
 	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return dto.ArchiveNoteResult{}, errors.Join(usecases.ErrNoteNotFound, sql.ErrNoRows)
+		}
 		return dto.ArchiveNoteResult{}, fmt.Errorf("failed to update note: %w", err)
 	}
 
