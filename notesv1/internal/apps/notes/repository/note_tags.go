@@ -48,7 +48,7 @@ func (r repo) loadNoteTags(ctx context.Context, noteID int64, userID uuid.UUID) 
 	if err != nil {
 		return nil, fmt.Errorf("load note tags: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck
 
 	tags := make([]string, 0)
 
