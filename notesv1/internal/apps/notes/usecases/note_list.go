@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"notesv1/internal/apps/notes/dto"
 	"notesv1/internal/apps/notes/models"
+
+	"github.com/google/uuid"
 )
 
 type ListNotesInput struct {
 	Limit           int64
 	Offset          int64
 	IncludeArchived bool
+	UserID uuid.UUID
 }
 
 func (input ListNotesInput) Validate() error {
@@ -36,7 +39,7 @@ func (u *Usecases) ListNotes(ctx context.Context, input ListNotesInput) (ListNot
 
 	repo := u.transactionManager.GetRepository()
 
-	listNotesResult, err := repo.ListNotes(ctx, dto.ListNotesQuery{Limit: input.Limit, Offset: input.Offset, IncludeArchived: input.IncludeArchived})
+	listNotesResult, err := repo.ListNotes(ctx, dto.ListNotesQuery{Limit: input.Limit, Offset: input.Offset, IncludeArchived: input.IncludeArchived, UserID: input.UserID})
 	if err != nil {
 		return ListNotesOutput{}, fmt.Errorf("failed to list notes: %w", err)
 	}
