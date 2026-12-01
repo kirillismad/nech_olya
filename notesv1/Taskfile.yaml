@@ -75,6 +75,11 @@ tasks:
       vars: [name]
     cmds:
       - migrate create -ext sql -dir migrations {{.name}}
+  
+  migrate-version:
+    desc: Show the current migration version
+    cmds:
+      - migrate -path migrations -database {{.MIGRATION_DB_DSN}} version
 
   install-migrate:
     desc: Install the migrate CLI tool
