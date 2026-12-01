@@ -12,6 +12,7 @@ GET {{baseUrl}}/alive
 # @name list-notes
 GET {{baseUrl}}/notes/
 Content-Type: application/json
+X-User-ID: {{userId}}
 
 ###
 # @name list-notes-pagination
