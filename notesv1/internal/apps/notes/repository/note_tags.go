@@ -48,16 +48,19 @@ func (r repo) loadNoteTags(ctx context.Context, noteID int64, userID uuid.UUID) 
 	if err != nil {
 		return nil, fmt.Errorf("load note tags: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck
 
 	tags := make([]string, 0)
+
 	for rows.Next() {
 		var name string
 		if err := rows.Scan(&name); err != nil {
 			return nil, fmt.Errorf("scan tag name: %w", err)
 		}
+
 		tags = append(tags, name)
 	}
+
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("read tag names: %w", err)
 	}

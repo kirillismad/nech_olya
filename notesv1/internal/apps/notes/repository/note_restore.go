@@ -20,7 +20,6 @@ func (r repo) RestoreNote(ctx context.Context, q dto.RestoreNoteQuery) (dto.Rest
 		q.ID,
 		q.UserID,
 	)
-
 	if err != nil {
 		return dto.RestoreNoteResult{}, fmt.Errorf("failed to restore note: %w", err)
 	}

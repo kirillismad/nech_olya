@@ -40,6 +40,7 @@ func (r repo) GetNote(ctx context.Context, q dto.GetNoteQuery) (dto.GetNoteResul
 
 		return dto.GetNoteResult{}, fmt.Errorf("failed to get note: %w", err)
 	}
+
 	tags, err := r.loadNoteTags(ctx, note.ID, q.UserID)
 	if err != nil {
 		return dto.GetNoteResult{}, fmt.Errorf("failed to load note tags: %w", err)

@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-
 	"notesv1/internal/apps/notes/dto"
 )
 
@@ -15,6 +14,7 @@ func (r repo) CreateNote(ctx context.Context, q dto.CreateNoteCommand) (dto.Crea
 	}
 
 	var noteID int64
+
 	err := r.db.QueryRowContext(ctx, `
         INSERT INTO notes (user_id, title, body, created_at, updated_at)
         VALUES ($1, $2, $3, $4, $5)

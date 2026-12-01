@@ -246,5 +246,4 @@ func TestListNotes(t *testing.T) {
 		r.NoError(err)
 		r.Empty(out.Items)
 	})
-
 }

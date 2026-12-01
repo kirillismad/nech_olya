@@ -44,6 +44,7 @@ func (u *Usecases) CreateNote(ctx context.Context, input CreateNoteInput) (Creat
 	}
 
 	now := u.timeProvider.Now()
+
 	var createdID int64
 
 	err = u.transactionManager.WithTransaction(ctx, func(repo Repository) error {
@@ -60,6 +61,7 @@ func (u *Usecases) CreateNote(ctx context.Context, input CreateNoteInput) (Creat
 		}
 
 		createdID = result.ID
+
 		return nil
 	})
 	if err != nil {
