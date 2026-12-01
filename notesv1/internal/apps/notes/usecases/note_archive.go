@@ -28,17 +28,17 @@ type ArchiveNoteOutput struct {
 
 func (u *Usecases) ArchiveNote(ctx context.Context, input ArchiveNoteInput) (ArchiveNoteOutput, error) {
 	if err := input.Validate(); err != nil {
-		return ArchiveNoteOutput{}, fmt.Errorf("invalid get note input: %w", errors.Join(err, ErrValidation))
+		return ArchiveNoteOutput{}, fmt.Errorf("invalid to archive note: %w", errors.Join(err, ErrValidation))
 	}
 
 	now := u.timeProvider.Now()
 
 	repo := u.transactionManager.GetRepository()
 
-	result, err := repo.ArchiveNote(ctx, dto.ArchiveNoteQuery{ID: input.ID, UserID: input.UserID, ArchivedAt: &now})
+	_, err := repo.ArchiveNote(ctx, dto.ArchiveNoteQuery{ID: input.ID, UserID: input.UserID, ArchivedAt: now})
 	if err != nil {
-		return ArchiveNoteOutput{}, fmt.Errorf("failed to get note: %w", err)
+		return ArchiveNoteOutput{}, fmt.Errorf("failed to archive note: %w", err)
 	}
 
-	return ArchiveNoteOutput{Note: result.Note}, nil
+	return ArchiveNoteOutput{}, nil
 }

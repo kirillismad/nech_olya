@@ -130,21 +130,30 @@ func TestListNotes(t *testing.T) {
 	})
 
 	t.Run("tc7: include archived is passed to repository", func(t *testing.T) {
+		t.Parallel()
+
+		r := require.New(t)
 		deps := newDeps(t)
 		ctx := newCtx()
+		userID := uuid.New()
 
 		deps.repo.EXPECT().
 			ListNotes(ctx, dto.ListNotesQuery{
 				Limit:           20,
 				IncludeArchived: true,
+				UserID:          userID,
 			}).
 			Return(dto.ListNotesResult{}, nil)
 
-		_, err := newUsecases(deps).ListNotes(ctx, usecases.ListNotesInput{
+		out, err := newUsecases(deps).ListNotes(ctx, usecases.ListNotesInput{
 			Limit:           20,
 			IncludeArchived: true,
+			UserID:          userID,
 		})
-		require.NoError(t, err)
+
+		r.NoError(err)
+		r.Len(out.Items, 0)
+
 	})
 	t.Run("tc8: empty query — no search filter", func(t *testing.T) {
 		t.Parallel()
@@ -180,7 +189,7 @@ func TestListNotes(t *testing.T) {
 		r.Equal(int64(3), out.Items[1].ID)
 	})
 
-	t.Run("tc9: ok query nil", func(t *testing.T) {
+	t.Run("tc9: ok empty query", func(t *testing.T) {
 		t.Parallel()
 
 		r := require.New(t)

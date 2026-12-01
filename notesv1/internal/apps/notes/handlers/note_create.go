@@ -52,11 +52,8 @@ func (h *Handlers) CreateNote(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		switch {
-		case errors.Is(err, usecases.ErrNoteNotFound):
-			writeError(w, http.StatusNotFound, "note not found")
-			return
 		case errors.Is(err, usecases.ErrValidation):
-			writeError(w, http.StatusBadRequest, "invalid validation")
+			writeError(w, http.StatusBadRequest, err.Error())
 			return
 		default:
 			writeError(w, http.StatusInternalServerError, err.Error())

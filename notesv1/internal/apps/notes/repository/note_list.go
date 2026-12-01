@@ -42,7 +42,7 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
 	if err != nil {
 		return dto.ListNotesResult{}, fmt.Errorf("failed to list notes: %w", err)
 	}
-	defer rows.Close() //nolint:errcheck
+	defer rows.Close()
 
 	var entityList []entities.Note
 
@@ -65,14 +65,19 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
 		return dto.ListNotesResult{}, fmt.Errorf("rows error: %w", err)
 	}
 
+	ids := make([]int64, 0, len(entityList))
+	for _, item := range entityList {
+		ids = append(ids, item.ID)
+	}
+
+	tags, err := r.loadNotesTags(ctx, ids, q.UserID)
+	if err != nil {
+		return dto.ListNotesResult{}, fmt.Errorf("failed to load note tags: %w", err)
+	}
+
 	modelList := make([]*models.Note, 0, len(entityList))
 	for _, item := range entityList {
-		tags, err := r.loadNoteTags(ctx, item.ID, q.UserID)
-		if err != nil {
-			return dto.ListNotesResult{}, fmt.Errorf("failed to load note tags: %w", err)
-		}
-
-		model := &models.Note{
+		modelList = append(modelList, &models.Note{
 			ID:    item.ID,
 			Title: item.Title,
 			Body: func() *string {
@@ -82,11 +87,10 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
 
 				return &item.Body.String
 			}(),
-			Tags:      tags,
+			Tags:      tags[item.ID],
 			CreatedAt: item.CreatedAt,
 			UpdatedAt: item.UpdatedAt,
-		}
-		modelList = append(modelList, model)
+		})
 	}
 
 	return dto.ListNotesResult{

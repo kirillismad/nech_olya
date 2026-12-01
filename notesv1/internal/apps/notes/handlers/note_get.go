@@ -16,7 +16,7 @@ type GetNoteResponse struct {
 	ID        int64     `json:"id"`
 	Title     string    `json:"title"`
 	Body      *string   `json:"body,omitempty"`
-	Tags      []string  `json:"tags,omitempty"`
+	Tags      []string  `json:"tags"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }

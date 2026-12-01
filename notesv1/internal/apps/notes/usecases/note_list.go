@@ -13,9 +13,9 @@ type ListNotesInput struct {
 	Limit           int64
 	Offset          int64
 	IncludeArchived bool
-	UserID uuid.UUID
-	Tag    *string
-	Query  *string
+	UserID          uuid.UUID
+	Tag             *string
+	Query           *string
 }
 
 func (input ListNotesInput) Validate() error {
@@ -41,7 +41,13 @@ func (u *Usecases) ListNotes(ctx context.Context, input ListNotesInput) (ListNot
 
 	repo := u.transactionManager.GetRepository()
 
-	listNotesResult, err := repo.ListNotes(ctx, dto.ListNotesQuery{Limit: input.Limit, Offset: input.Offset, IncludeArchived: input.IncludeArchived, UserID: input.UserID, Tag: input.Tag, Query:input.Query})
+	var tag *string
+	if input.Tag != nil {
+		name := normalizeTagName(*input.Tag)
+		tag = &name
+	}
+
+	listNotesResult, err := repo.ListNotes(ctx, dto.ListNotesQuery{Limit: input.Limit, Offset: input.Offset, IncludeArchived: input.IncludeArchived, UserID: input.UserID, Tag: tag, Query: input.Query})
 	if err != nil {
 		return ListNotesOutput{}, fmt.Errorf("failed to list notes: %w", err)
 	}

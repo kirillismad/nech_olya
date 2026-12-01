@@ -64,3 +64,43 @@ func (r repo) loadNoteTags(ctx context.Context, noteID int64, userID uuid.UUID) 
 
 	return tags, nil
 }
+
+func (r repo) loadNotesTags(ctx context.Context, notesID []int64, userID uuid.UUID) (map[int64][]string, error) {
+	tagsByNoteID := make(map[int64][]string)
+
+	if len(notesID) == 0 {
+		return tagsByNoteID, nil
+	}
+
+	rows, err := r.db.QueryContext(ctx, `
+		SELECT nt.note_id, t.name
+		FROM note_tags AS nt
+		JOIN tags AS t ON t.id = nt.tag_id
+		JOIN notes AS n ON n.id = nt.note_id
+		WHERE nt.note_id = ANY($1)
+		  AND n.user_id = $2
+		  AND t.user_id = $2
+		ORDER BY nt.note_id, t.name
+	`, notesID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("load notes tags: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var noteID int64
+		var name string
+
+		if err := rows.Scan(&noteID, &name); err != nil {
+			return nil, fmt.Errorf("scan note tag: %w", err)
+		}
+
+		tagsByNoteID[noteID] = append(tagsByNoteID[noteID], name)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read notes tags: %w", err)
+	}
+
+	return tagsByNoteID, nil
+}

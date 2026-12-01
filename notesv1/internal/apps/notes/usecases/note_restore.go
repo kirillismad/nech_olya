@@ -28,15 +28,15 @@ type RestoreNoteOutput struct {
 
 func (u *Usecases) RestoreNote(ctx context.Context, input RestoreNoteInput) (RestoreNoteOutput, error) {
 	if err := input.Validate(); err != nil {
-		return RestoreNoteOutput{}, fmt.Errorf("invalid get note input: %w", errors.Join(err, ErrValidation))
+		return RestoreNoteOutput{}, fmt.Errorf("invalid to restore input: %w", errors.Join(err, ErrValidation))
 	}
 
 	repo := u.transactionManager.GetRepository()
 
-	result, err := repo.RestoreNote(ctx, dto.RestoreNoteQuery{ID: input.ID, UserID: input.UserID})
+	_, err := repo.RestoreNote(ctx, dto.RestoreNoteQuery{ID: input.ID, UserID: input.UserID})
 	if err != nil {
-		return RestoreNoteOutput{}, fmt.Errorf("failed to get note: %w", err)
+		return RestoreNoteOutput{}, fmt.Errorf("failed to restore note: %w", err)
 	}
 
-	return RestoreNoteOutput{Note: result.Note}, nil
+	return RestoreNoteOutput{}, nil
 }

@@ -2,8 +2,6 @@ package repository
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"fmt"
 	"notesv1/internal/apps/notes/dto"
 	"notesv1/internal/apps/notes/usecases"
@@ -24,10 +22,7 @@ func (r repo) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.Arch
 		q.UserID,
 	)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return dto.ArchiveNoteResult{}, errors.Join(usecases.ErrNoteNotFound, sql.ErrNoRows)
-		}
-		return dto.ArchiveNoteResult{}, fmt.Errorf("failed to update note: %w", err)
+		return dto.ArchiveNoteResult{}, fmt.Errorf("failed to archive note: %w", err)
 	}
 
 	rowsAffected, err := result.RowsAffected()
@@ -39,5 +34,5 @@ func (r repo) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.Arch
 		return dto.ArchiveNoteResult{}, usecases.ErrNoteNotFound
 	}
 
-	return dto.ArchiveNoteResult{Note: nil}, nil
+	return dto.ArchiveNoteResult{}, nil
 }

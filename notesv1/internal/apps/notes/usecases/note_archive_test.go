@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -19,15 +20,18 @@ func TestArchiveNote(t *testing.T) {
 		deps := newDeps(t)
 		ctx := newCtx()
 		now := time.Now()
+		userID := uuid.New()
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().ArchiveNote(ctx, dto.ArchiveNoteQuery{
 			ID:         42,
-			ArchivedAt: &now,
+			ArchivedAt: now,
+			UserID:     userID,
 		}).Return(dto.ArchiveNoteResult{}, nil)
 
 		output, err := newUsecases(deps).ArchiveNote(ctx, usecases.ArchiveNoteInput{
-			ID: 42,
+			ID:     42,
+			UserID: userID,
 		})
 		r.NoError(err)
 		r.Equal(usecases.ArchiveNoteOutput{}, output)
@@ -56,7 +60,7 @@ func TestArchiveNote(t *testing.T) {
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().ArchiveNote(ctx, dto.ArchiveNoteQuery{
 			ID:         42,
-			ArchivedAt: &now,
+			ArchivedAt: now,
 		}).Return(dto.ArchiveNoteResult{}, usecases.ErrNoteNotFound)
 
 		output, err := newUsecases(deps).ArchiveNote(ctx, usecases.ArchiveNoteInput{
@@ -64,26 +68,5 @@ func TestArchiveNote(t *testing.T) {
 		})
 		require.ErrorIs(t, err, usecases.ErrNoteNotFound)
 		require.Zero(t, output)
-	})
-
-	t.Run("tc4: ok, ideidempotence", func(t *testing.T) {
-		t.Parallel()
-
-		r := require.New(t)
-		deps := newDeps(t)
-		ctx := newCtx()
-		now := time.Now()
-
-		deps.timeProvider.EXPECT().Now().Return(now)
-		deps.repo.EXPECT().ArchiveNote(ctx, dto.ArchiveNoteQuery{
-			ID:         42,
-			ArchivedAt: &now,
-		}).Return(dto.ArchiveNoteResult{}, nil)
-
-		output, err := newUsecases(deps).ArchiveNote(ctx, usecases.ArchiveNoteInput{
-			ID: 42,
-		})
-		r.NoError(err)
-		r.Equal(usecases.ArchiveNoteOutput{}, output)
 	})
 }

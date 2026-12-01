@@ -6,19 +6,9 @@ import (
 	"net/http"
 	"notesv1/internal/apps/notes/usecases"
 	"notesv1/internal/logger"
-	"strconv"
-	"time"
 
 	"github.com/google/uuid"
 )
-
-type RestoreNoteResponse struct {
-	ID        int64     `json:"id"`
-	Title     string    `json:"title"`
-	Body      *string   `json:"body,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-}
 
 func (h *Handlers) RestoreNote(w http.ResponseWriter, r *http.Request) {
 	userID := r.Header.Get("X-User-ID")
@@ -34,7 +24,7 @@ func (h *Handlers) RestoreNote(w http.ResponseWriter, r *http.Request) {
 	}
 	log := logger.FromContext(r.Context())
 
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, err := noteID(r)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid note id")
 

@@ -12,9 +12,9 @@ import (
 )
 
 type UpdateNoteRequest struct {
-	Title string    `json:"title"`
-	Body  *string   `json:"body"`
-	Tags  *[]string `json:"tags"`
+	Title string   `json:"title"`
+	Body  *string  `json:"body"`
+	Tags  []string `json:"tags"`
 }
 
 type UpdateNoteResponse struct {
@@ -49,18 +49,12 @@ func (h *Handlers) UpdateNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Tags == nil {
-		writeError(w, http.StatusBadRequest, "tags field is required")
-
-		return
-	}
-
 	input := usecases.UpdateNoteInput{
 		ID:     id,
 		Title:  req.Title,
 		Body:   req.Body,
 		UserID: userIDParsed,
-		Tags:   *req.Tags,
+		Tags:   req.Tags,
 	}
 
 	result, err := h.usecases.UpdateNote(r.Context(), input)
