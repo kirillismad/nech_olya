@@ -24,9 +24,5 @@ func (r repo) CreateNote(ctx context.Context, q dto.CreateNoteCommand) (dto.Crea
 		return dto.CreateNoteResult{}, fmt.Errorf("create note: %w", err)
 	}
 
-	if err := r.addNoteTags(ctx, noteID, q.UserID, q.Tags); err != nil {
-		return dto.CreateNoteResult{}, err
-	}
-
 	return dto.CreateNoteResult{ID: noteID}, nil
 }

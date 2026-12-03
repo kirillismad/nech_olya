@@ -152,8 +152,7 @@ func TestListNotes(t *testing.T) {
 		})
 
 		r.NoError(err)
-		r.Len(out.Items, 0)
-
+		r.Empty(out.Items)
 	})
 	t.Run("tc8: empty query — no search filter", func(t *testing.T) {
 		t.Parallel()

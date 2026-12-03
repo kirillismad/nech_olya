@@ -43,7 +43,8 @@ func TestArchiveNote(t *testing.T) {
 		deps := newDeps(t)
 
 		output, err := newUsecases(deps).ArchiveNote(newCtx(), usecases.ArchiveNoteInput{
-			ID: 0,
+			ID:     0,
+			UserID: uuid.New(),
 		})
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
@@ -56,15 +57,18 @@ func TestArchiveNote(t *testing.T) {
 		deps := newDeps(t)
 		ctx := newCtx()
 		now := time.Now()
+		userID := uuid.New()
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().ArchiveNote(ctx, dto.ArchiveNoteQuery{
 			ID:         42,
 			ArchivedAt: now,
+			UserID:     userID,
 		}).Return(dto.ArchiveNoteResult{}, usecases.ErrNoteNotFound)
 
 		output, err := newUsecases(deps).ArchiveNote(ctx, usecases.ArchiveNoteInput{
-			ID: 42,
+			ID:     42,
+			UserID: userID,
 		})
 		require.ErrorIs(t, err, usecases.ErrNoteNotFound)
 		require.Zero(t, output)

@@ -52,11 +52,25 @@ func (u *Usecases) UpdateNote(ctx context.Context, input UpdateNoteInput) (Updat
 			UserID:    input.UserID,
 			Title:     input.Title,
 			Body:      input.Body,
-			Tags:      tags,
 			UpdatedAt: now,
 		})
 		if err != nil {
 			return fmt.Errorf("failed to update note: %w", err)
+		}
+
+		if _, err := repo.RemoveNoteTags(ctx, dto.RemoveNoteTagsCommand{
+			ID:     input.ID,
+			UserID: input.UserID,
+		}); err != nil {
+			return fmt.Errorf("failed to remove note tags: %w", err)
+		}
+
+		if _, err := repo.AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     input.ID,
+			UserID: input.UserID,
+			Tags:   tags,
+		}); err != nil {
+			return fmt.Errorf("failed to add note tags: %w", err)
 		}
 
 		return nil

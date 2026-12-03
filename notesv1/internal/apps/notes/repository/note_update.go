@@ -39,9 +39,5 @@ func (r repo) UpdateNote(ctx context.Context, q dto.UpdateNoteCommand) (dto.Upda
 		return dto.UpdateNoteResult{}, fmt.Errorf("remove old note tags: %w", err)
 	}
 
-	if err := r.addNoteTags(ctx, q.ID, q.UserID, q.Tags); err != nil {
-		return dto.UpdateNoteResult{}, err
-	}
-
 	return dto.UpdateNoteResult{}, nil
 }

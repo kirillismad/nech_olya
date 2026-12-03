@@ -3,9 +3,36 @@ package repository
 import (
 	"context"
 	"fmt"
+	"notesv1/internal/apps/notes/dto"
 
 	"github.com/google/uuid"
 )
+
+func (r repo) AddNoteTags(ctx context.Context, q dto.AddNoteTagsCommand) (dto.AddNoteTagsResult, error) {
+	if err := r.addNoteTags(ctx, q.ID, q.UserID, q.Tags); err != nil {
+		return dto.AddNoteTagsResult{}, fmt.Errorf("add note tags: %w", err)
+	}
+
+	return dto.AddNoteTagsResult{}, nil
+}
+
+func (r repo) RemoveNoteTags(ctx context.Context, q dto.RemoveNoteTagsCommand) (dto.RemoveNoteTagsResult, error) {
+	_, err := r.db.ExecContext(ctx, `
+	DELETE FROM note_tags
+	WHERE note_id=$1
+	AND EXISTS(
+	SELECT 1
+	FROM notes
+	WHERE notes.id = note_tags.note_id
+	AND notes.user_id=$2
+	)
+	`, q.ID, q.UserID)
+	if err != nil {
+		return dto.RemoveNoteTagsResult{}, fmt.Errorf("remove note tags: %w", err)
+	}
+
+	return dto.RemoveNoteTagsResult{}, nil
+}
 
 func (r repo) addNoteTags(ctx context.Context, noteID int64, userID uuid.UUID, names []string) error {
 	for _, name := range names {
@@ -88,11 +115,13 @@ func (r repo) loadNotesTags(ctx context.Context, notesID []int64, userID uuid.UU
 	if err != nil {
 		return nil, fmt.Errorf("load notes tags: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck
 
 	for rows.Next() {
-		var noteID int64
-		var name string
+		var (
+			noteID int64
+			name   string
+		)
 
 		if err := rows.Scan(&noteID, &name); err != nil {
 			return nil, fmt.Errorf("scan note tag: %w", err)

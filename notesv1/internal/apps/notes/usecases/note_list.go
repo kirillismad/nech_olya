@@ -42,6 +42,7 @@ func (u *Usecases) ListNotes(ctx context.Context, input ListNotesInput) (ListNot
 	repo := u.transactionManager.GetRepository()
 
 	var tag *string
+
 	if input.Tag != nil {
 		name := normalizeTagName(*input.Tag)
 		tag = &name

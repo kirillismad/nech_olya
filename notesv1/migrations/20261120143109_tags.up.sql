@@ -1,3 +1,5 @@
+BEGIN;
+
 CREATE TABLE tags (
     id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id    UUID        NOT NULL,
@@ -12,3 +14,7 @@ CREATE TABLE note_tags (
 
     CONSTRAINT note_tags_pkey PRIMARY KEY (note_id, tag_id)
 );
+
+CREATE INDEX note_tags_id ON note_tags(tag_id);
+
+COMMIT;

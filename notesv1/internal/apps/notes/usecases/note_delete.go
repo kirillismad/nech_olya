@@ -30,7 +30,7 @@ func (u *Usecases) DeleteNote(ctx context.Context, input DeleteNoteInput) (Delet
 
 	repo := u.transactionManager.GetRepository()
 
-	_, err := repo.DeleteNote(ctx, dto.DeleteNoteCommand{ID: input.ID})
+	_, err := repo.DeleteNote(ctx, dto.DeleteNoteCommand{ID: input.ID, UserID: input.UserID})
 	if err != nil {
 		return DeleteNoteOutput{}, fmt.Errorf("failed to delete note: %w", err)
 	}

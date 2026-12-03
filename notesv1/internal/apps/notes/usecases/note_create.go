@@ -52,12 +52,19 @@ func (u *Usecases) CreateNote(ctx context.Context, input CreateNoteInput) (Creat
 			UserID:    input.UserID,
 			Title:     input.Title,
 			Body:      input.Body,
-			Tags:      tags,
 			CreatedAt: now,
 			UpdatedAt: now,
 		})
 		if err != nil {
 			return fmt.Errorf("failed to create note: %w", err)
+		}
+
+		if _, err := repo.AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     result.ID,
+			UserID: input.UserID,
+			Tags:   tags,
+		}); err != nil {
+			return fmt.Errorf("failed to add note tags: %w", err)
 		}
 
 		createdID = result.ID

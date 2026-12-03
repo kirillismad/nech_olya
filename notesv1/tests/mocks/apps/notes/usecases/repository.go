@@ -37,6 +37,72 @@ func (_m *MockRepository) EXPECT() *MockRepository_Expecter {
 	return &MockRepository_Expecter{mock: &_m.Mock}
 }
 
+// AddNoteTags provides a mock function for the type MockRepository
+func (_mock *MockRepository) AddNoteTags(ctx context.Context, q dto.AddNoteTagsCommand) (dto.AddNoteTagsResult, error) {
+	ret := _mock.Called(ctx, q)
+
+	if len(ret) == 0 {
+		panic("no return value specified for AddNoteTags")
+	}
+
+	var r0 dto.AddNoteTagsResult
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, dto.AddNoteTagsCommand) (dto.AddNoteTagsResult, error)); ok {
+		return returnFunc(ctx, q)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, dto.AddNoteTagsCommand) dto.AddNoteTagsResult); ok {
+		r0 = returnFunc(ctx, q)
+	} else {
+		r0 = ret.Get(0).(dto.AddNoteTagsResult)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, dto.AddNoteTagsCommand) error); ok {
+		r1 = returnFunc(ctx, q)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockRepository_AddNoteTags_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddNoteTags'
+type MockRepository_AddNoteTags_Call struct {
+	*mock.Call
+}
+
+// AddNoteTags is a helper method to define mock.On call
+//   - ctx context.Context
+//   - q dto.AddNoteTagsCommand
+func (_e *MockRepository_Expecter) AddNoteTags(ctx any, q any) *MockRepository_AddNoteTags_Call {
+	return &MockRepository_AddNoteTags_Call{Call: _e.mock.On("AddNoteTags", ctx, q)}
+}
+
+func (_c *MockRepository_AddNoteTags_Call) Run(run func(ctx context.Context, q dto.AddNoteTagsCommand)) *MockRepository_AddNoteTags_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 dto.AddNoteTagsCommand
+		if args[1] != nil {
+			arg1 = args[1].(dto.AddNoteTagsCommand)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockRepository_AddNoteTags_Call) Return(addNoteTagsResult dto.AddNoteTagsResult, err error) *MockRepository_AddNoteTags_Call {
+	_c.Call.Return(addNoteTagsResult, err)
+	return _c
+}
+
+func (_c *MockRepository_AddNoteTags_Call) RunAndReturn(run func(ctx context.Context, q dto.AddNoteTagsCommand) (dto.AddNoteTagsResult, error)) *MockRepository_AddNoteTags_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ArchiveNote provides a mock function for the type MockRepository
 func (_mock *MockRepository) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.ArchiveNoteResult, error) {
 	ret := _mock.Called(ctx, q)
@@ -429,6 +495,72 @@ func (_c *MockRepository_NoteCount_Call) Return(countNotesResult dto.CountNotesR
 }
 
 func (_c *MockRepository_NoteCount_Call) RunAndReturn(run func(ctx context.Context, q dto.CountNotesQuery) (dto.CountNotesResult, error)) *MockRepository_NoteCount_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RemoveNoteTags provides a mock function for the type MockRepository
+func (_mock *MockRepository) RemoveNoteTags(ctx context.Context, q dto.RemoveNoteTagsCommand) (dto.RemoveNoteTagsResult, error) {
+	ret := _mock.Called(ctx, q)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RemoveNoteTags")
+	}
+
+	var r0 dto.RemoveNoteTagsResult
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, dto.RemoveNoteTagsCommand) (dto.RemoveNoteTagsResult, error)); ok {
+		return returnFunc(ctx, q)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, dto.RemoveNoteTagsCommand) dto.RemoveNoteTagsResult); ok {
+		r0 = returnFunc(ctx, q)
+	} else {
+		r0 = ret.Get(0).(dto.RemoveNoteTagsResult)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, dto.RemoveNoteTagsCommand) error); ok {
+		r1 = returnFunc(ctx, q)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockRepository_RemoveNoteTags_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RemoveNoteTags'
+type MockRepository_RemoveNoteTags_Call struct {
+	*mock.Call
+}
+
+// RemoveNoteTags is a helper method to define mock.On call
+//   - ctx context.Context
+//   - q dto.RemoveNoteTagsCommand
+func (_e *MockRepository_Expecter) RemoveNoteTags(ctx any, q any) *MockRepository_RemoveNoteTags_Call {
+	return &MockRepository_RemoveNoteTags_Call{Call: _e.mock.On("RemoveNoteTags", ctx, q)}
+}
+
+func (_c *MockRepository_RemoveNoteTags_Call) Run(run func(ctx context.Context, q dto.RemoveNoteTagsCommand)) *MockRepository_RemoveNoteTags_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 dto.RemoveNoteTagsCommand
+		if args[1] != nil {
+			arg1 = args[1].(dto.RemoveNoteTagsCommand)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockRepository_RemoveNoteTags_Call) Return(removeNoteTagsResult dto.RemoveNoteTagsResult, err error) *MockRepository_RemoveNoteTags_Call {
+	_c.Call.Return(removeNoteTagsResult, err)
+	return _c
+}
+
+func (_c *MockRepository_RemoveNoteTags_Call) RunAndReturn(run func(ctx context.Context, q dto.RemoveNoteTagsCommand) (dto.RemoveNoteTagsResult, error)) *MockRepository_RemoveNoteTags_Call {
 	_c.Call.Return(run)
 	return _c
 }

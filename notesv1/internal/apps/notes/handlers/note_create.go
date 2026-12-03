@@ -56,6 +56,7 @@ func (h *Handlers) CreateNote(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, usecases.ErrValidation):
 			writeError(w, http.StatusBadRequest, err.Error())
+
 			return
 		default:
 			writeError(w, http.StatusInternalServerError, err.Error())

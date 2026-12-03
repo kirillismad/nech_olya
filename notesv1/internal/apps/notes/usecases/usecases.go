@@ -15,6 +15,8 @@ type Repository interface {
 	ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.ArchiveNoteResult, error)
 	RestoreNote(ctx context.Context, q dto.RestoreNoteQuery) (dto.RestoreNoteResult, error)
 	NoteCount(ctx context.Context, q dto.CountNotesQuery) (dto.CountNotesResult, error)
+	AddNoteTags(ctx context.Context, q dto.AddNoteTagsCommand) (dto.AddNoteTagsResult, error)
+	RemoveNoteTags(ctx context.Context, q dto.RemoveNoteTagsCommand) (dto.RemoveNoteTagsResult, error)
 }
 
 type TransactionManager interface {

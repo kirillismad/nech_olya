@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:8080
-@userId = 11111111-1111-4111-8111-111111111111
-@userId2 = 11111111-1111-4111-8111-111111111112
-@noteId = 1
-@tag = work
+@userId1 = 11111111-1111-4111-8111-111111111111
+@userId2 = c4626b39-10cd-4335-a797-9261a71a4e44
+@tag1 = work
+@tag2 = personal
 
 ###
 # @name healthCheck
@@ -12,21 +12,35 @@ GET {{baseUrl}}/alive
 # @name list-notes
 GET {{baseUrl}}/notes/
 Content-Type: application/json
-X-User-ID: {{userId}}
+X-User-ID: {{userId1}}
 
 ###
-# @name list-notes-pagination
+# @name listNotesByTag
 # @prompt offset
 # @prompt limit
-GET {{baseUrl}}/notes/?offset={{offset}}&limit={{limit}}
+GET {{baseUrl}}/notes/?limit=20&offset=0&tag={{tag1}}
 Content-Type: application/json
+X-User-ID: {{userId1}}
 
+### 
+# @name get-note
+# @prompt noteId
+GET {{baseUrl}}/notes/{{noteId}}/?tag={{tag1}}
+Content-Type: application/json
+X-User-ID: {{userId1}}
 
 ###
-#  @name create-note
-POST {{baseUrl}}/notes/
-X-User-ID: {{userId}}
+# @name countNotes
+GET {{baseUrl}}/notes/count
 Content-Type: application/json
+X-User-ID: {{userId1}}
+
+###
+# @name create-note
+# @prompt noteId
+POST {{baseUrl}}/notes/{{noteId}}
+Content-Type: application/json
+X-User-ID: {{userId1}}
 
 {
   "title": "title",
@@ -38,79 +52,33 @@ Content-Type: application/json
 # @name archive-note
 # @prompt noteId
 POST {{baseUrl}}/notes/{{noteId}}/archive
-X-User-ID: {{userId}}
 Content-Type: application/json
+X-User-ID: {{userId1}}
 
 ###
 # @name restore-note
 # @prompt noteId
 POST {{baseUrl}}/notes/{{noteId}}/restore
-X-User-ID: {{userId}}
 Content-Type: application/json
-
-
-### 
-# @name get-note
-# @prompt noteId
-GET {{baseUrl}}/notes/{{noteId}}
-Content-Type: application/json
+X-User-ID: {{userId1}}
 
 
 ### 
 # @name update-note
 # @prompt noteId
 PUT {{baseUrl}}/notes/{{noteId}}
-X-User-ID: {{userId}}
 Content-Type: application/json
+X-User-ID: {{userId1}}
 
 {
   "title": "My Note (updated)",
-  "body": "This is the updated content of my note."
+  "body": "This is the updated content of my note.",
+  "tags": ["tasks", "weekend"]
 }
-
 
 ### 
 # @name delete-note
 # @prompt noteId
 DELETE {{baseUrl}}/notes/{{noteId}}
-X-User-ID: {{userId}}
 Content-Type: application/json
-
-
-
-###
-# @name listNotes
-GET {{baseUrl}}/notes/?limit=20&offset=0
-X-User-ID: {{userId2}}
-
-###
-# @name listNotesByTag
-GET {{baseUrl}}/notes/?limit=20&offset=0&tag={{tag}}
-X-User-ID: {{userId}}
-
-### 
-# @name getNote
-GET {{baseUrl}}/notes/{{noteId}}
-X-User-ID: {{userId}}
-
-###
-# @name updateNote
-PUT {{baseUrl}}/notes/{{noteId}}
-X-User-ID: {{userId}}
-Content-Type: application/json
-
-{
-  "title": "title2",
-  "body": "body2",
-  "tags": ["work"]
-}
-
-###
-# @name countNotes
-GET {{baseUrl}}/notes/count
-X-User-ID: {{userId}}
-
-###
-# @name deleteNote
-DELETE {{baseUrl}}/notes/{{noteId}}
 X-User-ID: {{userId2}}

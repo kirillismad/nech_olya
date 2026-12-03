@@ -12,4 +12,4 @@ type ArchiveNoteQuery struct {
 	ArchivedAt time.Time
 }
 
-type ArchiveNoteResult struct {}
+type ArchiveNoteResult struct{}

@@ -11,7 +11,6 @@ type UpdateNoteCommand struct {
 	Title     string
 	Body      *string
 	UserID    uuid.UUID
-	Tags      []string
 	UpdatedAt time.Time
 }
 

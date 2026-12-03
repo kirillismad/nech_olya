@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"notesv1/internal/apps/notes/usecases"
 	"notesv1/internal/logger"
-	
+
 	"github.com/google/uuid"
 )
 

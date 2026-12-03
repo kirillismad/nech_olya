@@ -6,13 +6,14 @@ import (
 	"notesv1/internal/apps/notes/dto"
 	"notesv1/internal/apps/notes/models"
 	"notesv1/internal/entities"
+	"strings"
 )
 
 func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNotesResult, error) {
 	var pattern *string
 
 	if q.Query != nil {
-		p := "%" + *q.Query + "%"
+		p := "%" + escapeLike(*q.Query) + "%"
 		pattern = &p
 	}
 
@@ -33,8 +34,8 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
   )
   	AND (
     $3::text IS NULL
-    OR n.title ILIKE $3
-    OR COALESCE(n.body, '') ILIKE $3
+    OR n.title ILIKE $3 ESCAPE '\'
+    OR COALESCE(n.body, '') ILIKE $3 ESCAPE '\'
   )
   	AND ($4::boolean OR n.archived_at IS NULL)
   	ORDER BY n.id
@@ -45,7 +46,7 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
 	if err != nil {
 		return dto.ListNotesResult{}, fmt.Errorf("failed to list notes: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck
 
 	var entityList []entities.Note
 
@@ -99,4 +100,8 @@ func (r repo) ListNotes(ctx context.Context, q dto.ListNotesQuery) (dto.ListNote
 	return dto.ListNotesResult{
 		Items: modelList,
 	}, nil
+}
+
+func escapeLike(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `_`, `\_`, `%`, `\%`).Replace(s)
 }

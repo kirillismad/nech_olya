@@ -9,4 +9,4 @@ type RestoreNoteQuery struct {
 	UserID uuid.UUID
 }
 
-type RestoreNoteResult struct {}
+type RestoreNoteResult struct{}

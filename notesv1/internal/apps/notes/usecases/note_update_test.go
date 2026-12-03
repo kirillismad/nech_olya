@@ -27,6 +27,7 @@ func TestUpdateNote(t *testing.T) {
 		inputBody := new("body1")
 		inputUserID := uuid.New()
 		now := time.Now()
+		tags := []string{"tag1", "tag2"}
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{
@@ -34,18 +35,29 @@ func TestUpdateNote(t *testing.T) {
 			Title:     inputTitle,
 			Body:      inputBody,
 			UserID:    inputUserID,
-			Tags:      []string{},
 			UpdatedAt: now,
-		}).Return(dto.UpdateNoteResult{}, nil).Times(1)
+		}).Return(dto.UpdateNoteResult{}, nil)
+
+		deps.repo.EXPECT().RemoveNoteTags(ctx, dto.RemoveNoteTagsCommand{
+			ID:     inputID,
+			UserID: inputUserID,
+		}).Return(dto.RemoveNoteTagsResult{}, nil)
+
+		deps.repo.EXPECT().AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     inputID,
+			UserID: inputUserID,
+			Tags:   tags,
+		}).Return(dto.AddNoteTagsResult{}, nil)
 
 		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{
 			ID:     inputID,
 			Title:  inputTitle,
 			Body:   inputBody,
 			UserID: inputUserID,
+			Tags:   tags,
 		})
 		r.NoError(err)
-		r.Equal(usecases.UpdateNoteOutput{Tags: []string{}}, output)
+		r.Equal(usecases.UpdateNoteOutput{Tags: tags}, output)
 	})
 
 	t.Run("tc2: ok, nil body", func(t *testing.T) {
@@ -55,21 +67,39 @@ func TestUpdateNote(t *testing.T) {
 		deps := newDeps(t)
 		ctx := newCtx()
 		now := time.Now()
+
 		userID := uuid.New()
+		id := int64(42)
+		tags := []string{"tag1", "tag2"}
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{
-			ID:        42,
+			ID:        id,
 			Title:     "title1",
 			Body:      nil,
 			UserID:    userID,
-			Tags:      []string{},
 			UpdatedAt: now,
 		}).Return(dto.UpdateNoteResult{}, nil)
 
-		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{ID: 42, Title: "title1", UserID: userID})
+		deps.repo.EXPECT().RemoveNoteTags(ctx, dto.RemoveNoteTagsCommand{
+			ID:     id,
+			UserID: userID,
+		}).Return(dto.RemoveNoteTagsResult{}, nil)
+
+		deps.repo.EXPECT().AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     id,
+			UserID: userID,
+			Tags:   tags,
+		}).Return(dto.AddNoteTagsResult{}, nil)
+
+		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{
+			ID:     id,
+			Title:  "title1",
+			UserID: userID,
+			Tags:   tags,
+		})
 		r.NoError(err)
-		r.Equal(usecases.UpdateNoteOutput{Tags: []string{}}, output)
+		r.Equal(usecases.UpdateNoteOutput{Tags: tags}, output)
 	})
 
 	t.Run("tc3: ok, title has 256 symbols", func(t *testing.T) {
@@ -78,30 +108,56 @@ func TestUpdateNote(t *testing.T) {
 		r := require.New(t)
 		deps := newDeps(t)
 		ctx := newCtx()
-		title := strings.Repeat("я", 256)
 		now := time.Now()
+
 		userID := uuid.New()
+		title := strings.Repeat("я", 256)
+		id := int64(42)
+		tags := []string{"tag1", "tag2"}
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{
-			ID:        42,
+			ID:        id,
 			Title:     title,
 			Body:      nil,
 			UserID:    userID,
-			Tags:      []string{},
 			UpdatedAt: now,
 		}).Return(dto.UpdateNoteResult{}, nil)
 
-		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{ID: 42, Title: title, UserID: userID})
+		deps.repo.EXPECT().RemoveNoteTags(ctx, dto.RemoveNoteTagsCommand{
+			ID:     id,
+			UserID: userID,
+		}).Return(dto.RemoveNoteTagsResult{}, nil)
+
+		deps.repo.EXPECT().AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     id,
+			UserID: userID,
+			Tags:   tags,
+		}).Return(dto.AddNoteTagsResult{}, nil)
+
+		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{
+			ID:     id,
+			Title:  title,
+			UserID: userID,
+			Tags:   tags,
+		})
 		r.NoError(err)
-		r.Equal(usecases.UpdateNoteOutput{Tags: []string{}}, output)
+		r.Equal(usecases.UpdateNoteOutput{Tags: tags}, output)
 	})
 
 	t.Run("tc4: error, zero id", func(t *testing.T) {
 		t.Parallel()
 
 		deps := newDeps(t)
-		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{Title: "title1"})
+		title := "title1"
+		userID := uuid.New()
+		tags := []string{"tag1", "tag2"}
+
+		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{
+			Title:  title,
+			UserID: userID,
+			Tags:   tags,
+		})
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -111,7 +167,16 @@ func TestUpdateNote(t *testing.T) {
 		t.Parallel()
 
 		deps := newDeps(t)
-		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{ID: -1, Title: "title1"})
+		title := "title1"
+		userID := uuid.New()
+		tags := []string{"tag1", "tag2"}
+
+		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{
+			ID:     -1,
+			Title:  title,
+			UserID: userID,
+			Tags:   tags,
+		})
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -121,7 +186,15 @@ func TestUpdateNote(t *testing.T) {
 		t.Parallel()
 
 		deps := newDeps(t)
-		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{ID: 42})
+		id := int64(42)
+		userID := uuid.New()
+		tags := []string{"tag1", "tag2"}
+
+		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{
+			ID:     id,
+			UserID: userID,
+			Tags:   tags,
+		})
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -132,7 +205,17 @@ func TestUpdateNote(t *testing.T) {
 
 		deps := newDeps(t)
 		title := strings.Repeat("я", 257)
-		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{ID: 42, Title: title, UserID: uuid.New()})
+		userID := uuid.New()
+		tags := []string{"tag1", "tag2"}
+		id := int64(42)
+
+		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{
+			ID:     id,
+			Title:  title,
+			UserID: userID,
+			Tags:   tags,
+		})
+
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -142,12 +225,18 @@ func TestUpdateNote(t *testing.T) {
 		t.Parallel()
 
 		deps := newDeps(t)
+		id := int64(42)
+		userID := uuid.New()
+		tags := []string{"tag1", "tag2"}
+
 		output, err := newUsecases(deps).UpdateNote(newCtx(), usecases.UpdateNoteInput{
-			ID:     42,
+			ID:     id,
 			Title:  "title1",
 			Body:   new(""),
-			UserID: uuid.New(),
+			UserID: userID,
+			Tags:   tags,
 		})
+
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -159,13 +248,22 @@ func TestUpdateNote(t *testing.T) {
 		deps := newDeps(t)
 		ctx := newCtx()
 		now := time.Now()
+
 		userID := uuid.New()
+		id := int64(42)
+		title := "title1"
+		tags := []string{"tag1", "tag2"}
 
 		deps.timeProvider.EXPECT().Now().Return(now)
-		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{ID: 42, Title: "title1", UserID: userID, Tags: []string{}, UpdatedAt: now}).
+		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{ID: id, Title: title, UserID: userID, UpdatedAt: now}).
 			Return(dto.UpdateNoteResult{}, usecases.ErrNoteNotFound)
 
-		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{ID: 42, Title: "title1", UserID: userID})
+		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{
+			ID:     id,
+			Title:  title,
+			UserID: userID,
+			Tags:   tags,
+		})
 		require.ErrorIs(t, err, usecases.ErrNoteNotFound)
 		require.Zero(t, output)
 	})
@@ -180,7 +278,7 @@ func TestUpdateNote(t *testing.T) {
 		userID := uuid.New()
 
 		deps.timeProvider.EXPECT().Now().Return(now)
-		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{ID: 42, Title: "title1", UserID: userID, Tags: []string{}, UpdatedAt: now}).
+		deps.repo.EXPECT().UpdateNote(ctx, dto.UpdateNoteCommand{ID: 42, Title: "title1", UserID: userID, UpdatedAt: now}).
 			Return(dto.UpdateNoteResult{}, repositoryErr)
 
 		output, err := newUsecases(deps).UpdateNote(ctx, usecases.UpdateNoteInput{ID: 42, Title: "title1", UserID: userID})
