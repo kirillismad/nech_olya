@@ -10,9 +10,8 @@ import (
 
 func (r repo) ArchiveNote(ctx context.Context, q dto.ArchiveNoteQuery) (dto.ArchiveNoteResult, error) {
 	query := fmt.Sprintf(
-		"UPDATE %s SET %s = COALESCE(%s, $2) WHERE %s=$1  AND %s = $3",
+		"UPDATE %[1]s SET %[2]s = COALESCE(%[2]s, $2) WHERE %[3]s=$1 AND %[4]s = $3",
 		entities.NotesTable,
-		entities.NotesArchivedAtColumn,
 		entities.NotesArchivedAtColumn,
 		entities.NotesIDColumn,
 		entities.NotesUserIDColumn,
