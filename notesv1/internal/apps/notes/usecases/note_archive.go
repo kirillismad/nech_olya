@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"notesv1/internal/apps/notes/dto"
-	"notesv1/internal/apps/notes/models"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/google/uuid"
@@ -22,9 +21,7 @@ func (in *ArchiveNoteInput) Validate() error {
 	)
 }
 
-type ArchiveNoteOutput struct {
-	Note *models.Note
-}
+type ArchiveNoteOutput struct {}
 
 func (u *Usecases) ArchiveNote(ctx context.Context, input ArchiveNoteInput) (ArchiveNoteOutput, error) {
 	if err := input.Validate(); err != nil {

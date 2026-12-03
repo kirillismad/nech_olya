@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"notesv1/internal/apps/notes/dto"
-	"notesv1/internal/apps/notes/models"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/google/uuid"
@@ -22,9 +21,7 @@ func (in *RestoreNoteInput) Validate() error {
 	)
 }
 
-type RestoreNoteOutput struct {
-	Note *models.Note
-}
+type RestoreNoteOutput struct {}
 
 func (u *Usecases) RestoreNote(ctx context.Context, input RestoreNoteInput) (RestoreNoteOutput, error) {
 	if err := input.Validate(); err != nil {
