@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
@@ -19,29 +20,41 @@ func TestCreateNote(t *testing.T) {
 
 		r := require.New(t)
 		deps := newDeps(t)
-
 		ctx := newCtx()
 		now := time.Now()
 
 		inputTitle := "title1"
 		inputBody := new("body1")
+		inputUserID := uuid.New()
 		createdID := int64(42)
+		inputTags := []string{"tag1 ", " tag2"}
+		normalizedTags := []string{"tag1", "tag2"}
 
 		deps.timeProvider.EXPECT().Now().Return(now)
+
 		deps.repo.EXPECT().CreateNote(ctx, dto.CreateNoteCommand{
 			Title:     inputTitle,
 			Body:      inputBody,
+			UserID:    inputUserID,
 			CreatedAt: now,
 			UpdatedAt: now,
 		}).Return(dto.CreateNoteResult{ID: createdID}, nil).Times(1)
 
-		input := usecases.CreateNoteInput{
-			Title: inputTitle,
-			Body:  inputBody,
-		}
-		output, err := newUsecases(deps).CreateNote(ctx, input)
+		deps.repo.EXPECT().AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     createdID,
+			UserID: inputUserID,
+			Tags:   normalizedTags,
+		}).Return(dto.AddNoteTagsResult{}, nil)
+
+		output, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{
+			Title:  inputTitle,
+			Body:   inputBody,
+			UserID: inputUserID,
+			Tags:   inputTags,
+		})
 		r.NoError(err)
 		r.Equal(createdID, output.ID)
+		r.Equal(normalizedTags, output.Tags)
 	})
 
 	t.Run("tc2: ok, nil body", func(t *testing.T) {
@@ -51,19 +64,38 @@ func TestCreateNote(t *testing.T) {
 		deps := newDeps(t)
 		ctx := newCtx()
 		now := time.Now()
-		createdID := int64(43)
+
+		inputTitle := "title1"
+		inputUserID := uuid.New()
+		createdID := int64(42)
+		inputTags := []string{"tag1 ", " tag2"}
+		normalizedTags := []string{"tag1", "tag2"}
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().CreateNote(ctx, dto.CreateNoteCommand{
-			Title:     "title1",
+			Title:     inputTitle,
 			Body:      nil,
+			UserID:    inputUserID,
 			CreatedAt: now,
 			UpdatedAt: now,
 		}).Return(dto.CreateNoteResult{ID: createdID}, nil)
 
-		output, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{Title: "title1"})
+		deps.repo.EXPECT().AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     createdID,
+			UserID: inputUserID,
+			Tags:   normalizedTags,
+		}).Return(dto.AddNoteTagsResult{}, nil)
+
+		output, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{
+			Title:  inputTitle,
+			Body:   nil,
+			UserID: inputUserID,
+			Tags:   inputTags,
+		})
+
 		r.NoError(err)
 		r.Equal(createdID, output.ID)
+		r.Equal(normalizedTags, output.Tags)
 	})
 
 	t.Run("tc3: ok, title has 256 symbols", func(t *testing.T) {
@@ -74,17 +106,29 @@ func TestCreateNote(t *testing.T) {
 		ctx := newCtx()
 		now := time.Now()
 		createdID := int64(44)
+		userID := uuid.New()
 		title := strings.Repeat("я", 256)
 
 		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().CreateNote(ctx, dto.CreateNoteCommand{
 			Title:     title,
 			Body:      nil,
+			UserID:    userID,
 			CreatedAt: now,
 			UpdatedAt: now,
 		}).Return(dto.CreateNoteResult{ID: createdID}, nil)
 
-		output, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{Title: title})
+		deps.repo.EXPECT().AddNoteTags(ctx, dto.AddNoteTagsCommand{
+			ID:     createdID,
+			UserID: userID,
+			Tags:   []string{},
+		}).Return(dto.AddNoteTagsResult{}, nil)
+
+		output, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{
+			Title:  title,
+			UserID: userID,
+			Tags:   []string{},
+		})
 		r.NoError(err)
 		r.Equal(createdID, output.ID)
 	})
@@ -129,11 +173,18 @@ func TestCreateNote(t *testing.T) {
 		deps := newDeps(t)
 		ctx := newCtx()
 		repositoryErr := errors.New("database unavailable")
+		now := time.Now()
 
-		deps.timeProvider.EXPECT().Now().Return(time.Now())
+		inputUserID := uuid.New()
+		inputTitle := "title1"
+		inputBody := new("body1")
+		inputTags := []string{"tag1", "tag2"}
+
+		deps.timeProvider.EXPECT().Now().Return(now)
 		deps.repo.EXPECT().CreateNote(mock.Anything, mock.Anything).Return(dto.CreateNoteResult{}, repositoryErr)
 
-		_, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{Title: "title1"})
+		_, err := newUsecases(deps).CreateNote(ctx, usecases.CreateNoteInput{Title: inputTitle, Body: inputBody, UserID: inputUserID, Tags: inputTags})
+
 		require.ErrorIs(t, err, repositoryErr)
 	})
 }

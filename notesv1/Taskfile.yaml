@@ -3,7 +3,7 @@ version: '3'
 dotenv: ['.env']
 
 vars:
-  MIGRATION_DB_DSN: postgres://postgres@localhost:5432/postgres?sslmode=disable
+  MIGRATION_DB_DSN: postgres://postgres@localhost:5433/postgres?sslmode=disable
   DOCKER_COMPOSE_FILE: docker/docker-compose.yaml
 
 tasks:
@@ -15,7 +15,7 @@ tasks:
   down:
     desc: Stop the Compose stack and delete its volumes and database data
     cmds:
-      - docker compose -f {{.DOCKER_COMPOSE_FILE}} down -v --remove-orphans
+      - docker compose -f {{.DOCKER_COMPOSE_FILE}} -f docker/docker-compose.service.yaml down -v --remove-orphans
 
   logs:
     desc: Show logs from the Compose stack
@@ -75,6 +75,11 @@ tasks:
       vars: [name]
     cmds:
       - migrate create -ext sql -dir migrations {{.name}}
+  
+  migrate-version:
+    desc: Show the current migration version
+    cmds:
+      - migrate -path migrations -database {{.MIGRATION_DB_DSN}} version
 
   install-migrate:
     desc: Install the migrate CLI tool

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -22,18 +23,24 @@ func TestGetNote(t *testing.T) {
 		ctx := newCtx()
 
 		inputID := int64(42)
+		userID := uuid.New()
+		tags := []string{"tag1", "tag2"}
+
 		note := &models.Note{
 			ID:        inputID,
 			Title:     "title1",
 			Body:      new(string),
+			Tags:      tags,
 			CreatedAt: time.Now(),
+			UserID:    userID,
 		}
 
 		deps.repo.EXPECT().GetNote(ctx, dto.GetNoteQuery{
-			ID: inputID,
+			ID:     inputID,
+			UserID: userID,
 		}).Return(dto.GetNoteResult{Note: note}, nil).Times(1)
 
-		output, err := newUsecases(deps).GetNote(ctx, usecases.GetNoteInput{ID: inputID})
+		output, err := newUsecases(deps).GetNote(ctx, usecases.GetNoteInput{ID: inputID, UserID: userID})
 		r.NoError(err)
 		r.Equal(note, output.Note)
 	})
@@ -42,7 +49,9 @@ func TestGetNote(t *testing.T) {
 		t.Parallel()
 
 		deps := newDeps(t)
-		output, err := newUsecases(deps).GetNote(newCtx(), usecases.GetNoteInput{})
+		userID := uuid.New()
+
+		output, err := newUsecases(deps).GetNote(newCtx(), usecases.GetNoteInput{UserID: userID})
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -52,7 +61,9 @@ func TestGetNote(t *testing.T) {
 		t.Parallel()
 
 		deps := newDeps(t)
-		output, err := newUsecases(deps).GetNote(newCtx(), usecases.GetNoteInput{ID: -1})
+		userID := uuid.New()
+
+		output, err := newUsecases(deps).GetNote(newCtx(), usecases.GetNoteInput{ID: -1, UserID: userID})
 		require.Error(t, err)
 		require.ErrorIs(t, err, usecases.ErrValidation)
 		require.Zero(t, output)
@@ -63,11 +74,12 @@ func TestGetNote(t *testing.T) {
 
 		deps := newDeps(t)
 		ctx := newCtx()
+		userID := uuid.New()
 
-		deps.repo.EXPECT().GetNote(ctx, dto.GetNoteQuery{ID: 42}).
+		deps.repo.EXPECT().GetNote(ctx, dto.GetNoteQuery{ID: 42, UserID: userID}).
 			Return(dto.GetNoteResult{}, usecases.ErrNoteNotFound)
 
-		output, err := newUsecases(deps).GetNote(ctx, usecases.GetNoteInput{ID: 42})
+		output, err := newUsecases(deps).GetNote(ctx, usecases.GetNoteInput{ID: 42, UserID: userID})
 		require.ErrorIs(t, err, usecases.ErrNoteNotFound)
 		require.Zero(t, output)
 	})
@@ -79,10 +91,12 @@ func TestGetNote(t *testing.T) {
 		ctx := newCtx()
 		repositoryErr := errors.New("database unavailable")
 
-		deps.repo.EXPECT().GetNote(ctx, dto.GetNoteQuery{ID: 42}).
+		userID := uuid.New()
+
+		deps.repo.EXPECT().GetNote(ctx, dto.GetNoteQuery{ID: 42, UserID: userID}).
 			Return(dto.GetNoteResult{}, repositoryErr)
 
-		output, err := newUsecases(deps).GetNote(ctx, usecases.GetNoteInput{ID: 42})
+		output, err := newUsecases(deps).GetNote(ctx, usecases.GetNoteInput{ID: 42, UserID: userID})
 		require.ErrorIs(t, err, repositoryErr)
 		require.Zero(t, output)
 	})
