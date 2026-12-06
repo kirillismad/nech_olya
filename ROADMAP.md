@@ -12,25 +12,26 @@
 8. Restful API (Basic)
 9. Docker (Basic)
 10. Postgres (Basic)
-11. Integration Testing
-12. CI/CD (Basic)
-13. Kafka (Basic)
-14. gRPC (Basic)
-15. Caching (Basic)
-16. Redis/Valkey (Basic)
-17. RabbitMQ (Basic)
-18. Restful API (Advanced)
-19. Postgres (Advanced)
-20. gRPC (Advanced)
-21. Docker (Advanced)
-22. Kubernetes (Basic)
-23. Microservices (Basic)
-24. Kafka (Advanced)
-25. RabbitMQ (Advanced)
-26. Microservices (Advanced)
-27. ElasticSearch (Basic)
-28. Observability (Basic)
-29. DSA (Advanced)
+11. Business logic practice
+12. Integration Testing
+13. CI/CD (Basic)
+14. Kafka (Basic)
+15. gRPC (Basic)
+16. Caching (Basic)
+17. Redis/Valkey (Basic)
+18. RabbitMQ (Basic)
+19. Restful API (Advanced)
+20. Postgres (Advanced)
+21. gRPC (Advanced)
+22. Docker (Advanced)
+23. Kubernetes (Basic)
+24. Microservices (Basic)
+25. Kafka (Advanced)
+26. RabbitMQ (Advanced)
+27. Microservices (Advanced)
+28. ElasticSearch (Basic)
+29. Observability (Basic)
+30. DSA (Advanced)
 
 ## Mermaid
 
@@ -45,23 +46,24 @@ flowchart TD
  N7 --> N8["Restful API (Basic)"];
  N8 --> N9["Docker (Basic)"];
  N9 --> N10["Postgres (Basic)"];
- N10 --> N11["Integration Testing"];
- N11 --> N12["CI/CD (Basic)"];
- N12 --> N13["Kafka (Basic)"];
- N13 --> N14["gRPC (Basic)"];
- N14 --> N15["Caching (Basic)"];
- N15 --> N16["Redis/Valkey (Basic)"];
- N16 --> N17["RabbitMQ (Basic)"];
- N17 --> N18["Restful API (Advanced)"];
- N18 --> N19["Postgres (Advanced)"];
- N19 --> N20["gRPC (Advanced)"];
- N20 --> N21["Docker (Advanced)"];
- N21 --> N22["Kubernetes (Basic)"];
- N22 --> N23["Microservices (Basic)"];
- N23 --> N24["Kafka (Advanced)"];
- N24 --> N25["RabbitMQ (Advanced)"];
- N25 --> N26["Microservices (Advanced)"];
- N26 --> N27["ElasticSearch (Basic)"];
- N27 --> N28["Observability (Basic)"];
- N28 --> N29["DSA (Advanced)"];
+ N10 --> N11["Business logic practice"];
+ N11 --> N12["Integration Testing"];
+ N12 --> N13["CI/CD (Basic)"];
+ N13 --> N14["Kafka (Basic)"];
+ N14 --> N15["gRPC (Basic)"];
+ N15 --> N16["Caching (Basic)"];
+ N16 --> N17["Redis/Valkey (Basic)"];
+ N17 --> N18["RabbitMQ (Basic)"];
+ N18 --> N19["Restful API (Advanced)"];
+ N19 --> N20["Postgres (Advanced)"];
+ N20 --> N21["gRPC (Advanced)"];
+ N21 --> N22["Docker (Advanced)"];
+ N22 --> N23["Kubernetes (Basic)"];
+ N23 --> N24["Microservices (Basic)"];
+ N24 --> N25["Kafka (Advanced)"];
+ N25 --> N26["RabbitMQ (Advanced)"];
+ N26 --> N27["Microservices (Advanced)"];
+ N27 --> N28["ElasticSearch (Basic)"];
+ N28 --> N29["Observability (Basic)"];
+ N29 --> N30["DSA (Advanced)"];
 ```
