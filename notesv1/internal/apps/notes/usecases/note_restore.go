@@ -1,0 +1,39 @@
+package usecases
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"notesv1/internal/apps/notes/dto"
+
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/google/uuid"
+)
+
+type RestoreNoteInput struct {
+	ID     int64
+	UserID uuid.UUID
+}
+
+func (in *RestoreNoteInput) Validate() error {
+	return validation.ValidateStruct(in,
+		validation.Field(&in.ID, validation.Required, validation.Min(1)),
+	)
+}
+
+type RestoreNoteOutput struct {}
+
+func (u *Usecases) RestoreNote(ctx context.Context, input RestoreNoteInput) (RestoreNoteOutput, error) {
+	if err := input.Validate(); err != nil {
+		return RestoreNoteOutput{}, fmt.Errorf("invalid to restore input: %w", errors.Join(err, ErrValidation))
+	}
+
+	repo := u.transactionManager.GetRepository()
+
+	_, err := repo.RestoreNote(ctx, dto.RestoreNoteQuery{ID: input.ID, UserID: input.UserID})
+	if err != nil {
+		return RestoreNoteOutput{}, fmt.Errorf("failed to restore note: %w", err)
+	}
+
+	return RestoreNoteOutput{}, nil
+}

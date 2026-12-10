@@ -13,7 +13,7 @@ import (
 
 func (r repo) GetNote(ctx context.Context, q dto.GetNoteQuery) (dto.GetNoteResult, error) {
 	query := fmt.Sprintf(
-		"SELECT %s, %s, %s, %s, %s FROM %s WHERE %s = $1",
+		"SELECT %s, %s, %s, %s, %s FROM %s WHERE %s = $1 AND %s = $2",
 		entities.NotesIDColumn,
 		entities.NotesTitleColumn,
 		entities.NotesBodyColumn,
@@ -21,11 +21,12 @@ func (r repo) GetNote(ctx context.Context, q dto.GetNoteQuery) (dto.GetNoteResul
 		entities.NotesUpdatedAtColumn,
 		entities.NotesTable,
 		entities.NotesIDColumn,
+		entities.NotesUserIDColumn,
 	)
 
 	var note entities.Note
 
-	err := r.db.QueryRowContext(ctx, query, q.ID).Scan(
+	err := r.db.QueryRowContext(ctx, query, q.ID, q.UserID).Scan(
 		&note.ID,
 		&note.Title,
 		&note.Body,
@@ -40,6 +41,11 @@ func (r repo) GetNote(ctx context.Context, q dto.GetNoteQuery) (dto.GetNoteResul
 		return dto.GetNoteResult{}, fmt.Errorf("failed to get note: %w", err)
 	}
 
+	tags, err := r.loadNoteTags(ctx, note.ID, q.UserID)
+	if err != nil {
+		return dto.GetNoteResult{}, fmt.Errorf("failed to load note tags: %w", err)
+	}
+
 	model := &models.Note{
 		ID:    note.ID,
 		Title: note.Title,
@@ -50,6 +56,7 @@ func (r repo) GetNote(ctx context.Context, q dto.GetNoteQuery) (dto.GetNoteResul
 
 			return &note.Body.String
 		}(),
+		Tags:      tags,
 		CreatedAt: note.CreatedAt,
 		UpdatedAt: note.UpdatedAt,
 	}

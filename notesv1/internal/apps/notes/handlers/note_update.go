@@ -7,14 +7,35 @@ import (
 	"net/http"
 	"notesv1/internal/apps/notes/usecases"
 	"notesv1/internal/logger"
+
+	"github.com/google/uuid"
 )
 
 type UpdateNoteRequest struct {
-	Title string  `json:"title"`
-	Body  *string `json:"body"`
+	Title string   `json:"title"`
+	Body  *string  `json:"body"`
+	Tags  []string `json:"tags"`
+}
+
+type UpdateNoteResponse struct {
+	Tags []string `json:"tags"`
 }
 
 func (h *Handlers) UpdateNote(w http.ResponseWriter, r *http.Request) {
+	userID := r.Header.Get("X-User-ID")
+	if userID == "" {
+		writeError(w, http.StatusBadRequest, "X-User-ID header is required")
+
+		return
+	}
+
+	userIDParsed, err := uuid.Parse(userID)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "X-User-ID header is not a valid UUID")
+
+		return
+	}
+
 	log := logger.FromContext(r.Context())
 
 	id, err := noteID(r)
@@ -32,12 +53,14 @@ func (h *Handlers) UpdateNote(w http.ResponseWriter, r *http.Request) {
 	}
 
 	input := usecases.UpdateNoteInput{
-		ID:    id,
-		Title: req.Title,
-		Body:  req.Body,
+		ID:     id,
+		Title:  req.Title,
+		Body:   req.Body,
+		UserID: userIDParsed,
+		Tags:   req.Tags,
 	}
 
-	_, err = h.usecases.UpdateNote(r.Context(), input)
+	result, err := h.usecases.UpdateNote(r.Context(), input)
 	if err != nil {
 		switch {
 		case errors.Is(err, usecases.ErrNoteNotFound):
@@ -47,6 +70,8 @@ func (h *Handlers) UpdateNote(w http.ResponseWriter, r *http.Request) {
 				slog.Any("input", input),
 			)
 			writeError(w, http.StatusNotFound, "note not found")
+		case errors.Is(err, usecases.ErrValidation):
+			writeError(w, http.StatusBadRequest, "invalid validation")
 		default:
 			writeError(w, http.StatusInternalServerError, err.Error())
 		}
@@ -54,5 +79,5 @@ func (h *Handlers) UpdateNote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	writeJSON(w, http.StatusOK, UpdateNoteResponse{Tags: result.Tags})
 }
